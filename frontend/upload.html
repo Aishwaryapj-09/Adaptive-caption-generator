@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Media</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class='container'>
+
+<!-- HOME LINK -->
+<a href="/" style="font-size:18px; text-decoration:none; color:blue;">🏠 Home</a>
+<br><br>
+
+<script>
+if (!localStorage.getItem("user_id")) {
+  alert("Login required to upload!");
+  window.location.href = "/login";
+}
+</script>
+
+<h2>Upload Media</h2>
+
+<select id="mediaType">
+  <option value="image">Image</option>
+  <option value="audio">Audio</option>
+  <option value="video">Video</option>
+</select>
+<br><br>
+
+<input type="file" id="fileInput">
+<br><br>
+
+<button onclick="uploadFile()">Upload</button>
+<button onclick="logout()">Logout</button>
+
+<!-- NEW: VIEW FILES BUTTON -->
+<button onclick="viewFiles()">View Files</button>
+
+<p id="msg"></p>
+
+<script>
+if (!localStorage.getItem("user_id")) {
+  alert("Login required!");
+  window.location.href = "/login";
+}
+
+function uploadFile() {
+  const mediaType = document.getElementById("mediaType").value;
+  const fileInput = document.getElementById("fileInput");
+  const user_id = localStorage.getItem("user_id");
+
+  if (!fileInput.files.length) {
+    document.getElementById("msg").innerText = "❌ Please select a file!";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+  formData.append("user_id", user_id);
+
+  document.getElementById("msg").innerText = "⏳ Uploading file...";
+
+  fetch(`/media/upload/${mediaType}`, {
+    method: "POST",
+    body: formData,
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      document.getElementById("msg").innerText = data.message;
+
+      // Auto redirect to details
+      setTimeout(() => {
+        window.location.href = "http://localhost:5000/upload-details";
+      }, 800);
+    })
+    .catch(() => {
+      document.getElementById("msg").innerText = "❌ Upload Failed!";
+    });
+}
+
+function viewFiles() {
+  if (!localStorage.getItem("user_id")) {
+    alert("Login required!");
+    window.location.href = "/login";
+    return;
+  }
+
+  window.location.href = "http://localhost:5000/upload-details";
+}
+
+function logout() {
+  localStorage.removeItem("user_id");
+  window.location.href = "/";
+}
+</script>
+
+</div>
+</body>
+</html>

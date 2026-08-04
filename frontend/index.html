@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Caption Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class='container'>
+
+  <h1>AI Caption & Subtitle Generator</h1>
+  <p>Upload images, audio & video to generate captions and subtitles</p>
+
+  <div class="btn-group">
+    <a href="/login"><button>Login</button></a>
+    <a href="/register"><button>Register</button></a>
+
+    <!-- Upload button -->
+    <button onclick="goUpload()">Upload</button>
+
+    <!-- View Files button (NEW) -->
+    <button onclick="goViewFiles()">View Files</button>
+  </div>
+
+<script>
+function goUpload() {
+  if (!localStorage.getItem("user_id")) {
+    alert("Please login first!");
+    window.location.href = "/login";
+    return;
+  }
+  window.location.href = "/upload";
+}
+
+function goViewFiles() {
+  if (!localStorage.getItem("user_id")) {
+    alert("Please login first!");
+    window.location.href = "/login";
+    return;
+  }
+
+  // If logged in, show files
+  window.location.href = "http://localhost:5000/upload-details";
+}
+</script>
+
+</div>
+</body>
+</html>

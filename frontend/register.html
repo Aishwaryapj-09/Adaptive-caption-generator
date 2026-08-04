@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class='container'>
+
+  <h2>User Registration</h2>
+
+  <input type="text" id="name" placeholder="Enter Name"><br>
+  <input type="email" id="email" placeholder="Enter Email"><br>
+  <input type="password" id="password" placeholder="Enter Password"><br>
+
+  <button onclick="register()">Register</button>
+
+  <p id="msg"></p>
+
+<script>
+function register() {
+  fetch("http://localhost:5000/user/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    document.getElementById("msg").innerText = data;
+
+    // If backend returns success message → redirect in 2 seconds
+    if (data.toLowerCase().includes("success")) {
+      setTimeout(() => {
+        window.location.href = "login.html";   // redirect here
+      }, 2000); // 2 sec delay so user can see the message
+    }
+  });
+}
+</script>
+
+
+</div>
+</body>
+</html>

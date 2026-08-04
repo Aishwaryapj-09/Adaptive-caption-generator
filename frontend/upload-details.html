@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Uploaded Files</title>
+
+<style>
+/* ---------------- GLOBAL BACKGROUND ---------------- */
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(120,80,255,0.35), transparent 60%),
+    radial-gradient(circle at 80% 30%, rgba(255,80,120,0.25), transparent 60%),
+    radial-gradient(circle at 50% 80%, rgba(80,180,255,0.25), transparent 60%),
+    linear-gradient(135deg, #0a0a0a, #1a1a1a 70%);
+  background-blend-mode: screen, screen, screen, normal;
+  color: #e8e8e8;
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px 0;
+}
+
+/* REMOVE GLOBAL container interference */
+.container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+
+/* ---------------- WRAPPER ---------------- */
+.upload-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------------- TITLES ---------------- */
+h1 {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.section-title {
+  font-size: 27px;
+  font-weight: 700;
+  text-align: center;
+  margin: 20px 0 10px 0;
+}
+
+/* ---------------- FULL WIDTH SECTION ---------------- */
+.media-section {
+  width: 97%;
+  max-width: 1650px;
+  margin: 0 auto 20px auto;
+  padding: 0 5px 25px 5px;
+}
+
+/* ---------------- FILE GRID ---------------- */
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 28px;
+  width: 100%;
+  justify-items: center;
+}
+
+/* ---------------- FILE CARD ---------------- */
+.card {
+  background: rgba(255,255,255,0.09);
+  border-radius: 20px;
+  padding: 18px;
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 0 14px rgba(120,150,255,0.25);
+  transition: 0.30s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 24px rgba(140,170,255,0.9);
+}
+
+/* ---------------- PREVIEW ---------------- */
+.card img,
+.card video {
+  width: 100%;
+  border-radius: 14px;
+  height: 260px;
+  object-fit: cover;
+  margin-bottom: 12px;
+}
+
+/* AUDIO PREVIEW */
+.audio-preview-box {
+  height: 260px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.10);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 60px;
+  color: #ffd86b;
+  margin-bottom: 12px;
+}
+
+/* INFO */
+.info {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+/* ---------------- BUTTON ---------------- */
+.btn {
+  padding: 12px;
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 10px;
+  border: none;
+  background: linear-gradient(135deg, #6e8cff, #8aaaff);
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: center;
+  transition: 0.25s ease;
+  box-shadow: 0 0 8px rgba(120,150,255,0.4);
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px rgba(140,170,255,1);
+}
+
+/* ---------------- TEXTAREA ---------------- */
+textarea {
+  width: 100%;
+  padding: 10px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.20);
+  color: white;
+  resize: none;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+textarea.edit-mode {
+  border: 1px solid #6e8cff;
+  box-shadow: 0 0 14px #6e8cff;
+}
+
+/* ---------------- MODAL ---------------- */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.75);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: rgba(255,255,255,0.12);
+  padding: 25px;
+  width: 60%;
+  border-radius: 16px;
+  max-height: 80%;
+  overflow-y: auto;
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 0 20px rgba(120,150,255,0.4);
+}
+
+.close {
+  float: right;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+#subtitleBox {
+  margin-top: 15px;
+  padding: 15px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 10px;
+  height: 260px;
+  overflow-y: auto;
+  color: #0f0;
+  white-space: pre-wrap;
+  border: 1px solid #444;
+}
+</style>
+</head>
+
+<body>
+
+<div class="upload-wrapper">
+
+<h1>My Uploaded Files</h1>
+
+<div class="media-section">
+  <h2 class="section-title">🖼️ Images</h2>
+  <div class="file-grid" id="imageSection"></div>
+</div>
+
+<div class="media-section">
+  <h2 class="section-title">🎧 Audio</h2>
+  <div class="file-grid" id="audioSection"></div>
+</div>
+
+<div class="media-section">
+  <h2 class="section-title">🎬 Video</h2>
+  <div class="file-grid" id="videoSection"></div>
+</div>
+
+<div style="text-align:center; margin:20px;">
+  <button class="btn" onclick="goUpload()">Upload New</button>
+  <button class="btn" onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<!-- ---------------- SUBTITLE MODAL ---------------- -->
+<div id="subtitleModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h3>Subtitles</h3>
+
+    <audio id="audioPlayer" controls style="width:100%; display:none;"></audio>
+    <video id="videoPlayer" controls style="width:100%; display:none;"></video>
+
+    <div id="subtitleBox"></div>
+  </div>
+</div>
+
+<script>
+  
+const user_id = localStorage.getItem("user_id");
+if (!user_id) window.location.href = "/login";
+
+/* ---------------- RENDER FILES ---------------- */
+function renderFiles(files) {
+  let imgHTML="", audHTML="", vidHTML="";
+
+  files.forEach(file => {
+    const status = file.caption_text ? "✅ Generated" : "❌ Not Generated";
+
+    let preview = "";
+    if (file.media_type === "image")
+      preview = `<img src="/uploads/${file.file_name}">`;
+    else if (file.media_type === "audio")
+      preview = `<div class="audio-preview-box">🎵</div>`;
+    else
+      preview = `<video src="/uploads/${file.file_name}" controls></video>`;
+
+    let card = `
+      <div class="card">
+        ${preview}
+        <div class="info"><b>File:</b> ${file.file_name}</div>
+        <div class="info"><b>Type:</b> ${file.media_type}</div>
+        <div class="info"><b>Caption Status:</b> ${status}</div>
+    `;
+
+    if (!file.caption_text) {
+      if (file.media_type === "image") {
+        card += `
+          <select id="theme-${file.id}" class="btn" style="margin-bottom:8px;">
+            <option value="neutral">Neutral</option>
+            <option value="educational">Explanatory</option>
+            <option value="kids">Simple</option>
+            <option value="news">Objective</option>
+            <option value="passive">Passive Voice</option>
+          </select>
+          <button class="btn" onclick="generateImageCaption(${file.id}, event)">
+            Generate Image Caption
+          </button>
+        `;
+      } else if (file.media_type === "audio") {
+        card += `<button class="btn" onclick="generateAudioCaption(${file.id}, event)">Generate Audio Caption + Subtitles</button>`;
+      } else {
+        card += `<button class="btn" onclick="generateVideoCaption(${file.id}, event)">Generate Video Caption + Subtitles</button>`;
+      }
+    }
+
+    if (file.caption_text) {
+      card += `
+        <textarea id="cap-${file.id}" disabled>${file.caption_text}</textarea>
+        <button class="btn" onclick="enableEdit(${file.id})">Edit Caption</button>
+        <button class="btn" onclick="saveEdit(${file.id})">Save</button>
+      `;
+    }
+
+    if (file.subtitle_available) {
+      card += `<button class="btn" onclick="openSubtitles(${file.id}, '${file.media_type}', '${file.file_name}')">View Subtitles</button>`;
+    }
+
+    card += `<button class="btn" onclick="deleteMedia(${file.id})">Delete File</button></div>`;
+
+    if (file.media_type === "image") imgHTML += card;
+    if (file.media_type === "audio") audHTML += card;
+    if (file.media_type === "video") vidHTML += card;
+  });
+
+  imageSection.innerHTML = imgHTML;
+  audioSection.innerHTML = audHTML;
+  videoSection.innerHTML = vidHTML;
+}
+
+/* ---------------- INITIAL LOAD ---------------- */
+function refreshFiles() {
+  fetch(`/media/user-files/${user_id}`)
+    .then(res => res.json())
+    .then(files => renderFiles(files));
+}
+refreshFiles();
+
+function openSubtitles(id, type, fileName) {
+  fetch(`/media/subtitles/${id}`)
+    .then(res => res.json())
+    .then(subs => {
+      if (!subs || subs.length === 0) {
+        alert("No subtitles available");
+        return;
+      }
+
+      // show modal
+      subtitleModal.style.display = "flex";
+      subtitleBox.innerText = "";
+
+      // reset players
+      audioPlayer.pause();
+      videoPlayer.pause();
+      audioPlayer.style.display = "none";
+      videoPlayer.style.display = "none";
+
+      const player = type === "audio" ? audioPlayer : videoPlayer;
+      player.src = `/uploads/${fileName}`;
+      player.style.display = "block";
+      player.currentTime = 0;
+      player.play();
+
+      // real-time subtitle sync
+      player.ontimeupdate = () => {
+        const t = player.currentTime;
+        const active = subs.find(
+          s => t >= Number(s.start_time) && t <= Number(s.end_time)
+        );
+        subtitleBox.innerText = active ? active.text : "";
+      };
+    })
+    .catch(err => {
+      console.error("Subtitle load error:", err);
+      alert("Failed to load subtitles");
+    });
+}
+
+/* ---------- CLOSE MODAL ---------- */
+function closeModal() {
+  subtitleModal.style.display = "none";
+  audioPlayer.pause();
+  videoPlayer.pause();
+}
+/* ---------------- ACTIONS ---------------- */
+function generateImageCaption(id, e){
+  e.target.innerHTML = "Generating...";
+  e.target.disabled = true;
+
+  const theme = document.getElementById(`theme-${id}`).value;
+
+  fetch(`/media/generate-caption/${id}?theme=${theme}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) refreshFiles();
+      else alert("Caption generation failed");
+    });
+}
+
+function generateAudioCaption(id,e){
+  e.target.innerHTML="Generating...";
+  fetch(`/media/generate-audio-subtitles/${id}`).then(()=>refreshFiles());
+}
+
+function generateVideoCaption(id,e){
+  e.target.innerHTML="Generating...";
+  fetch(`/media/generate-video-subtitles/${id}`).then(()=>refreshFiles());
+}
+
+function deleteMedia(id){
+  fetch(`/media/delete-media/${id}`).then(()=>refreshFiles());
+}
+
+function enableEdit(id){
+  const t=document.getElementById(`cap-${id}`);
+  t.disabled=false;
+  t.classList.add("edit-mode");
+}
+
+function saveEdit(id){
+  fetch("/media/update-caption",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({
+      media_id:id,
+      caption_text:document.getElementById(`cap-${id}`).value
+    })
+  }).then(()=>refreshFiles());
+}
+
+function goUpload(){ window.location.href="/upload"; }
+function logout(){ localStorage.clear(); window.location.href="/"; }
+</script>
+
+
+</body>
+</html>

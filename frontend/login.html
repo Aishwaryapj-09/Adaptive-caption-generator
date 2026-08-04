@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class='container'>
+
+  <h2>User Login</h2>
+<a href="/"><button>Home</button></a>
+
+  <input type="email" id="email" placeholder="Enter Email"><br>
+  <input type="password" id="password" placeholder="Enter Password"><br>
+
+  <button onclick="login()">Login</button>
+
+  <p id="msg"></p>
+
+<script>
+function login() {
+  fetch("http://localhost:5000/user/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    })
+  })
+  .then(res => {
+    if (!res.ok) throw new Error("Invalid Login");
+    return res.json();
+  })
+  .then(data => {
+    document.getElementById("msg").innerText = "Login Successful!";
+    localStorage.setItem("user_id", data.id);
+    window.location.href = "/upload";
+
+  })
+  .catch(err => {
+    document.getElementById("msg").innerText = "Invalid Login!";
+  });
+}
+</script>
+
+</div>
+</body>
+</html>
